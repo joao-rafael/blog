@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import Card from '../components/Card';
 import Contact from '../components/Contact';
+import MetaTag from '../components/MetaTag';
 import { getAllPosts } from '../lib/posts';
 import styles from '../styles/Home.module.scss';
 import type { HomePageProps } from '../types/post';
@@ -17,23 +18,28 @@ const Home = ({ latestPost, posts }: InferGetStaticPropsType<typeof getStaticPro
         <meta charSet="utf-8" />
       </Head>
       <section className={styles.container}>
-        <section className={styles.heroSection}>
-          <Link href={`/${latestPost.slug}`} className={styles.heroCard}>
-            <img src={latestPost.coverImage} alt="" className={styles.heroImage} />
-            <div className={styles.heroShade} />
-            <div className={styles.heroGlass}>
-              <span className={styles.heroTag}>Latest post</span>
-              <h1>{latestPost.title}</h1>
-              <p>{latestPost.description}</p>
-              <span className={styles.heroMeta}>{latestPost.date}</span>
-            </div>
-          </Link>
-        </section>
+        {latestPost && (
+          <section className={styles.heroSection}>
+            <Link href={`/${latestPost.slug}`} className={styles.heroCard}>
+              <img src={latestPost.coverImage} alt="" className={styles.heroImage} />
+              <div className={styles.heroShade} />
+              <div className={styles.heroSurface}>
+                <div className={styles.heroGlass}>
+                  <MetaTag onImage className={styles.heroTag}>Latest post</MetaTag>
+                  <h1>{latestPost.title}</h1>
+                  <p>{latestPost.description}</p>
+                  <MetaTag onImage className={styles.heroMeta}>{latestPost.date}</MetaTag>
+                </div>
+              </div>
+            </Link>
+          </section>
+        )}
 
         <section className={styles.postsSection} id="articles">
           <div className={styles.sectionTitle}>
-            <span>More Posts</span>
+            <span>{latestPost ? 'More Posts' : 'Posts'}</span>
           </div>
+          {posts.length === 0 && <p>{latestPost ? 'More posts will appear here soon.' : 'No posts yet.'}</p>}
           <div className={styles.postlist}>
             {posts.map((file) => (
               <Card
@@ -61,7 +67,7 @@ export const getStaticProps: GetStaticProps<HomePageProps> = async () => {
 
   return {
     props: {
-      latestPost,
+      latestPost: latestPost ?? null,
       posts,
     },
   };

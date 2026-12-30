@@ -1,3 +1,4 @@
+import { Switch } from './liquid-glass/controls/Switch';
 import styles from '../styles/Header.module.scss';
 
 type ThemeToggleProps = {
@@ -5,29 +6,32 @@ type ThemeToggleProps = {
   onToggle: () => void;
 };
 
-const ThemeToggle = ({ isDark, onToggle }: ThemeToggleProps) => {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className={styles.themeToggle}
-      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-    >
-      <span className={styles.themeIcon} aria-hidden="true">
-        {isDark ? (
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M12 17.5a5.5 5.5 0 1 0 0-11a5.5 5.5 0 0 0 0 11Zm0-15.5a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 12 2Zm0 17a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 12 19Zm10-7.75a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1 0-1.5H22Zm-17 0a.75.75 0 0 1 0 1.5H3.5a.75.75 0 0 1 0-1.5H5Zm13.01-6.26a.75.75 0 0 1 1.06 1.06l-1.06 1.06a.75.75 0 0 1-1.06-1.06l1.06-1.06Zm-12.02 12.02a.75.75 0 0 1 1.06 1.06l-1.06 1.06a.75.75 0 1 1-1.06-1.06l1.06-1.06Zm13.08 2.12a.75.75 0 0 1-1.06 0l-1.06-1.06a.75.75 0 0 1 1.06-1.06l1.06 1.06a.75.75 0 0 1 0 1.06ZM6.05 7.11a.75.75 0 1 1-1.06-1.06L6.05 5a.75.75 0 0 1 1.06 1.06L6.05 7.11Z" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M21.64 13.01a.75.75 0 0 0-.9-.44a8.23 8.23 0 0 1-2 .25a8.5 8.5 0 0 1-8.5-8.5c0-.69.08-1.37.25-2.02a.75.75 0 0 0-1.02-.87A10.25 10.25 0 1 0 22.5 14a.75.75 0 0 0-.86-.99Z" />
-          </svg>
-        )}
-      </span>
-      <span className={styles.themeLabel}>{isDark ? 'Light' : 'Dark'}</span>
-    </button>
-  );
-};
+const Sun = () => (
+  <svg data-theme-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+  </svg>
+);
+
+const Moon = () => (
+  <svg data-theme-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20.8 14.1A8.8 8.8 0 0 1 9.9 3.2a8.9 8.9 0 1 0 10.9 10.9Z" />
+  </svg>
+);
+
+const ThemeToggle = ({ isDark, onToggle }: ThemeToggleProps) => (
+  <div className={styles.themeControl}>
+    <Switch
+      checked={isDark}
+      onChange={onToggle}
+      label="Dark mode"
+      size="md"
+      color="#48689e"
+      theme={isDark ? 'dark' : 'light'}
+      offIcon={<Sun />}
+      onIcon={<Moon />}
+    />
+  </div>
+);
 
 export default ThemeToggle;

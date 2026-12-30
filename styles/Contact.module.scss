@@ -1,14 +1,16 @@
+@use './panel';
+
 .contact {
-  width: min(1120px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1rem 0 0;
+  width: min(var(--page-width), calc(100% - 2 * var(--page-gutter)));
+  margin: var(--section-gap) auto 0;
+  scroll-margin-top: 7rem;
 }
 
 .header {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  margin-bottom: 1.4rem;
+  margin-bottom: 1rem;
   color: var(--text);
 
   span {
@@ -20,30 +22,29 @@
 
   h2 {
     margin: 0;
-    font-family: 'Source Sans 3', sans-serif;
     font-size: clamp(1.8rem, 3vw, 2.4rem);
-    line-height: 1;
+    line-height: 1.15;
   }
 }
 
 .flex {
   display: grid;
   grid-template-columns: minmax(14rem, 20rem) 1fr;
-  gap: 1.4rem;
+  gap: 0.875rem;
   align-items: stretch;
 }
 
 .photo {
+  @include panel.surface;
+  position: relative;
   overflow: hidden;
-  border-radius: 1.75rem;
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow);
   height: auto;
   min-height: 100%;
   align-self: stretch;
 
   img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -52,19 +53,15 @@
 }
 
 .info {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: 1.75rem;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(22px);
-  padding: 1.5rem;
+  @include panel.surface;
+  padding: var(--panel-padding);
+  min-width: 0;
 }
 
 .title {
   margin: 0 0 1rem;
-  font-family: 'Source Sans 3', sans-serif;
   font-size: clamp(1.8rem, 3vw, 2.5rem);
-  line-height: 1;
+  line-height: 1.15;
   color: var(--text);
 
   span {
@@ -86,7 +83,7 @@
 .contactBlock {
   margin-top: 1.25rem;
   padding-top: 1.1rem;
-  border-top: 1px solid var(--card-border);
+  border-top: 1px solid var(--panel-border);
 }
 
 .list {
@@ -105,14 +102,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface-strong);
-  border: 1px solid var(--card-border);
-  transition:
-    transform 180ms ease,
-    background 180ms ease;
+  background: linear-gradient(145deg, var(--surface-strong), rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--panel-border);
+  transition: background-color 180ms ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 5px 16px rgba(0, 0, 0, 0.1);
 
   &:hover {
-    transform: translateY(-2px);
     background: var(--surface);
   }
 
@@ -125,7 +120,21 @@
 
 @media (max-width: 720px) {
   .contact {
-    width: min(1120px, calc(100% - 1.5rem));
+    margin-top: 1.75rem;
+  }
+
+  .header h2,
+  .title {
+    font-size: clamp(1.45rem, 5.5vw, 2rem);
+  }
+
+  .info {
+    padding: 1rem;
+  }
+
+  .text {
+    font-size: 1rem;
+    line-height: 1.55;
   }
 
   .flex {
@@ -133,8 +142,8 @@
   }
 
   .photo {
-    min-height: 14rem;
-    max-height: 24rem;
+    min-height: 11rem;
+    height: clamp(11rem, 58vw, 22rem);
     
     img {
       object-position: center;

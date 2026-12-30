@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import matter from 'gray-matter';
-import { marked } from 'marked';
+import { marked, Renderer } from 'marked';
 
 import type { PostFrontmatter, PostPageProps, PostSummary } from '../types/post';
 
@@ -18,11 +18,11 @@ const normalizeAssetPath = (assetPath: string) => {
     return assetPath;
   }
 
-  return assetPath.replace(/^\.?\//, '/');
+  return `/${assetPath.replace(/^\.?\//, '')}`;
 };
 
 const extractLeadMedia = (content: string) => {
-  const imageMatch = content.match(/!\[[^\]]*\]\(([^)]+)\)/);
+  const imageMatch = content.match(/^\s*!\[[^\]]*\]\(([^)]+)\)/);
   const coverImage = imageMatch ? normalizeAssetPath(imageMatch[1]) : DEFAULT_COVER_IMAGE;
   let contentWithoutLeadImage = imageMatch ? content.replace(imageMatch[0], '').trimStart() : content;
   let coverCreditMarkdown: string | null = null;
@@ -57,29 +57,32 @@ const readMarkdownFile = (slug: string) => {
   };
 };
 
+export const getAllPostSlugs = () =>
+  fs.readdirSync(POSTS_DIRECTORY, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && !entry.name.startsWith('.'))
+    .map((entry) => path.basename(entry.name, '.md'));
+
 export const getAllPosts = (): PostSummary[] => {
-  return fs
-    .readdirSync(POSTS_DIRECTORY)
-    .map((fileName) => fileName.replace('.md', ''))
+  return getAllPostSlugs()
     .map((slug) => {
       const { data, coverImage } = readMarkdownFile(slug);
 
       return {
         ...data,
+        slug,
         coverImage,
       };
     })
     .sort((a, b) => new Date(b.dateiso).getTime() - new Date(a.dateiso).getTime());
 };
 
-export const getAllPostSlugs = () => {
-  return fs.readdirSync(POSTS_DIRECTORY).map((fileName) => fileName.replace('.md', ''));
-};
-
 export const getPostBySlug = async (slug: string): Promise<PostPageProps> => {
   const { data, content, coverImage, coverCreditMarkdown } = readMarkdownFile(slug);
+  const renderer = new Renderer();
+  const renderImage = renderer.image.bind(renderer);
+  renderer.image = (token) => `<span class="post-parallax" data-post-parallax>${renderImage(token)}</span>`;
   const [htmlStr, coverCreditHtml] = await Promise.all([
-    marked(content),
+    marked(content, { renderer }),
     coverCreditMarkdown ? marked(coverCreditMarkdown) : Promise.resolve(null),
   ]);
 

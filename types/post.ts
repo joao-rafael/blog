@@ -18,6 +18,6 @@ export type PostPageProps = {
 };
 
 export type HomePageProps = {
-  latestPost: PostSummary;
+  latestPost: PostSummary | null;
   posts: PostSummary[];
 };
